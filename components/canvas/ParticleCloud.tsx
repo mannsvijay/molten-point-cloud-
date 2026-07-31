@@ -31,6 +31,7 @@ export function ParticleCloud() {
     }
     base.dispose();
 
+    // Create BufferGeometry and set attributes
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     geo.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
@@ -43,6 +44,7 @@ export function ParticleCloud() {
     return { geometry: geo, uniforms: u };
   }, []);
 
+  // Update shader uniforms on each frame
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     const dissolve = THREE.MathUtils.clamp(
