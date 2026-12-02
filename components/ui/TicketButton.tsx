@@ -1,46 +1,69 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Ticket } from "lucide-react";
+import { ArrowUpRight, Ticket } from "lucide-react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { Magnetic } from "./Magnetic";
+import { scrollToId } from "./ScrollManager";
 
-type Props = {
+type BaseProps = {
+  children: ReactNode;
+  onClick?: () => void;
   className?: string;
-  href?: string;
+  type?: "button" | "submit";
+  disabled?: boolean;
+  cursor?: string;
 };
 
-export function TicketButton({ className, href = "#tickets" }: Props) {
+/** Sulphur pill with a liquid fill that floods in on hover. */
+export function PrimaryButton({ children, onClick, className, type = "button", disabled, cursor }: BaseProps) {
   return (
-    <motion.a
-      href={href}
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      data-cursor={cursor}
       className={cn(
-        "glass-cta inline-flex items-center gap-3 rounded-full px-8 py-3",
-        "font-semibold uppercase tracking-[0.2em] text-[#0A0A0C]",
-        "pointer-events-auto",
+        "btn-liquid group relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-full bg-sulphur px-7 py-3.5",
+        "font-mono text-[12px] font-semibold uppercase tracking-[0.18em] text-void transition-transform active:scale-[0.97]",
+        "disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
-      whileHover={{
-        scale: 1.06,
-        transition: { type: "spring", stiffness: 520, damping: 18 },
-      }}
-      whileTap={{
-        scale: 0.94,
-        transition: { type: "spring", stiffness: 600, damping: 22 },
-      }}
     >
-      <motion.span
-        className="inline-flex"
-        animate={{ rotate: [0, -4, 4, 0] }}
-        transition={{ repeat: Infinity, duration: 5, ease: "easeInOut" }}
-      >
-        <Ticket className="h-5 w-5" strokeWidth={2.25} />
-      </motion.span>
-      <span className="flex flex-col items-start leading-none">
-        <span>Reserve tickets</span>
-        <span className="text-[10px] font-medium uppercase tracking-[0.3em] text-[#0A0A0C]/70">
-          Priority access
-        </span>
-      </span>
-    </motion.a>
+      <span className="btn-liquid-fill" aria-hidden />
+      <span className="relative z-10 inline-flex items-center gap-3">{children}</span>
+    </button>
+  );
+}
+
+export function GhostButton({ children, onClick, className, type = "button", disabled, cursor }: BaseProps) {
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      data-cursor={cursor}
+      className={cn(
+        "group relative inline-flex items-center justify-center gap-3 rounded-full border border-white/20 bg-white/[0.04] px-6 py-3.5 backdrop-blur-md",
+        "font-mono text-[12px] font-medium uppercase tracking-[0.18em] text-white/85 transition hover:border-sulphur/60 hover:text-sulphur active:scale-[0.97]",
+        "disabled:cursor-not-allowed disabled:opacity-40",
+        className,
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Magnetic “Reserve tickets” call-to-action that glides to the tickets section. */
+export function TicketButton({ className, label = "Reserve tickets" }: { className?: string; label?: string }) {
+  return (
+    <Magnetic strength={0.3}>
+      <PrimaryButton onClick={() => scrollToId("tickets")} className={className} cursor="Go">
+        <Ticket className="h-4 w-4" strokeWidth={2.2} />
+        {label}
+        <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+      </PrimaryButton>
+    </Magnetic>
   );
 }
