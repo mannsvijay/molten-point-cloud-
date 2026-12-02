@@ -1,105 +1,59 @@
 # Chromatic Flux — The Molten Point Cloud
 
-Chromatic Flux is an immersive, experimental web experience built with Next.js and React Three Fiber. It presents a cinematic landing experience that blends liquid chrome, volatile particle motion, and interactive UI into a single atmospheric scene.
+A cinematic, scroll-driven event site built with Next.js and React Three Fiber.
+A liquid-chrome orb burns away into 52,000 particles that morph through a nebula, a spiral galaxy, a torus knot and an entry portal, then condense back into the orb as you reach the end of the page.
 
-The project is designed as a visually rich, high-impact front-end experience for an event or concept launch, with animated typography, a custom 3D scene, scroll-driven transitions, and a polished glassmorphism-inspired interface.
+## What's inside
 
-## Overview
+**3D scene (`components/canvas/`)**
+- **The Flux orb**: a physically based chrome material (clearcoat and thin-film iridescence) with a custom vertex warp. Domain-warped simplex noise drives the warp, the surface reaches toward the cursor, and normals are re-derived analytically so the reflections follow the molten surface.
+- **Burn dissolve**: the orb melts along a noise field, with a white-hot rim and a glowing molten core. The particle shader uses the same noise field, so particles are released exactly where the metal burns away.
+- **Morphing particle field**: 52k points (20k on mobile) that blend between five formations on the GPU, with staggered timing, turbulence while moving, cursor repulsion and audio-reactive pulses.
+- **Chrome droplets**: orbiting satellites with a small spring simulation. Bat them with the cursor and they glide back.
+- **Procedural studio lighting**: animated Lightformer environment, so there are no HDR downloads. Also a stage-tinted backdrop dome and a starfield.
+- **Post FX**: bloom, velocity-driven chromatic aberration, AgX tone mapping, film grain and a vignette.
+- **Director**: a damped camera path keyed to each scroll stage, with pointer parallax and adaptive framing on portrait screens.
 
-This project brings together:
+**Site (`components/sections/`, `components/ui/`)**
+- **Preloader**: waits for the fonts and the first WebGL frame.
+- **Hero**: kinetic type, a live countdown to doors, a magnetic CTA, and a sulphur headline that inverts against the orb.
+- **Manifesto**: words ignite as you scroll past them.
+- **Journey**: a pinned horizontal scroller with 3D-tilt glass cards and animated glyphs.
+- **Lineup**: room filters, expandable artist rows, a "My schedule" star list that persists on the device, and artwork previews that follow the cursor.
+- **Stats**: animated counters and a marquee.
+- **Tickets**: holographic tilt cards leading to a checkout with validation, a quantity picker and fee calculation. The "forging" animation ends in a pass with a real QR code that can be downloaded as a PNG.
+- **My passes**: a wallet drawer that keeps passes in `localStorage`.
+- **FAQ** accordion, plus a footer with a velocity-reactive marquee and a newsletter sign-up.
+- **Generative soundtrack**: a WebAudio techno loop with no audio files. The orb and the particles hit on every kick.
+- **Navigation and polish**: custom cursor, smooth scrolling with Lenis, a nav that hides on scroll, a full-screen mobile menu and HUD telemetry.
+- **Accessibility and performance**: reduced-motion support and automatic quality tiers (particle count, mesh detail and DPR, with a performance monitor).
 
-- A full-screen 3D canvas powered by Three.js and React Three Fiber
-- A particle-based visual effect that evolves as the user scrolls or moves the cursor
-- Animated UI layers with Framer Motion
-- A modern Next.js application structure with Tailwind CSS styling
-- A Zustand store for managing scroll and interaction-driven state
-
-The experience is intentionally stylized and abstract, with a molten, chromatic aesthetic inspired by liquid metal, flux, and point-cloud transformations.
-
-## Features
-
-- Immersive 3D environment with lighting, reflections, and post-processing
-- Scroll-driven transition from liquid-like motion to point-cloud dissolution
-- Interactive navigation with magnetic hover effects
-- Animated hero typography and call-to-action elements
-- Responsive layout for desktop and mobile screens
-- Lightweight state management using Zustand
-
-## Tech Stack
-
-- Next.js 15
-- React 19
-- TypeScript
-- Tailwind CSS
-- React Three Fiber
-- React Three Drei
-- React Three Rapier
-- Three.js
-- Framer Motion
-- Zustand
-- Lucide React
-
-## Project Structure
-
-- app/ - Next.js app router pages and global layout
-- components/ - UI and 3D scene components
-  - canvas/ - Three.js scene, particles, shaders, and post-processing
-  - ui/ - Overlay, hero text, navigation, and CTA buttons
-- lib/ - Utility helpers
-- store/ - Zustand state management
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18.18 or newer
-- npm or pnpm
-
-### Installation
-
-1. Clone the repository
-2. Install dependencies:
+## Getting started
 
 ```bash
 npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
 ```
 
-### Run locally
+Requires Node 18.18+. Fonts are self-hosted via `@fontsource`, so builds work offline.
 
-Start the development server:
+## Customise
 
-```bash
-npm run dev
-```
+| What | Where |
+| --- | --- |
+| Event name, date, venue, lineup, tiers, prices, FAQ | `lib/content.ts` |
+| Scroll choreography (dissolve timing, camera keys, tints) | `components/canvas/timeline.ts` |
+| Particle formations | `lib/shapes.ts` |
+| Orb look | `components/canvas/TheFlux.tsx` |
+| Colours / fonts | `tailwind.config.ts`, `app/globals.css` |
 
-Then open http://localhost:3000 in your browser.
+Sections declare their scene stage with `data-stage="n"`. `ScrollManager` turns the scroll position into a continuous stage value that the whole scene reads.
 
-## Available Scripts
+## Going live with tickets
 
-- npm run dev - start the local development server
-- npm run build - create a production build
-- npm run start - run the production build locally
-- npm run lint - run Next.js lint checks
+Checkout is a **demo**: passes are generated client-side and no payment is taken. To sell real tickets, replace the `submit` handler in `components/ui/CheckoutModal.tsx` with a call to your payment provider and issue the pass ID from your server.
 
-## How It Works
+## Tech
 
-The experience begins with an atmospheric 3D scene and a layered UI overlay. As the user interacts with the page, the state store updates values such as scroll progress, pointer velocity, and fracture dissolve. These values drive visual changes in the scene, including:
-
-- The transition between liquid and particle forms
-- Distortion and chromatic effects
-- The dissolution of the cloud-like structure over time
-
-The overall effect is intended to feel like a cinematic transition from matter to energy.
-
-## Customization
-
-You can customize the experience by editing:
-
-- The hero copy and UI text in the components under components/ui/
-- The 3D scene and shaders in components/canvas/
-- The color palette and styling in app/globals.css and Tailwind configuration
-- The state logic in store/useStore.ts
-
-## License
-
-This project is for demo and creative development purposes.
+Next.js 15 · React 19 · TypeScript · Tailwind CSS · three.js · React Three Fiber · drei · postprocessing · Framer Motion · Lenis · Zustand · qrcode
